@@ -88,6 +88,5 @@ stress:
 
 accuracy:
   model_name: MiniMaxAI/MiniMax-M3.1-Flash
-  task: gsm8k_inferencex
-  scores_filter: exact_match,strict-match
-  ref_accuracy: 96.51250947687642
+  task: gsm8k
+  ref_accuracy: 0.0

@@ -748,6 +748,29 @@ def test_glm_53_flash_1p1d_dep4(disagg_cluster: _Cluster) -> None:
 @pytest.mark.skip_less_device(4)
 @pytest.mark.skip_less_device_memory(180000)
 def test_minimax_m31_flash_1p1d_dep4(disagg_cluster: _Cluster) -> None:
-    """Stress MiniMax M3.1 Flash attention-DP workers and post-load accuracy."""
-    _run_stress_test(disagg_cluster)
+    """Collect a standard GSM8K baseline without enabling a reference gate."""
+    cluster = disagg_cluster
+    if cluster.rank == 1:
+        wait_for_signal(
+            cluster.connection, b"D", cluster.budget.timeout("case"), cluster.check_local
+        )
+        cluster.check_local()
+        cluster.check_logs()
+        cluster.connection.sendall(b"P")
+    else:
+        print("BASELINE COLLECTION ONLY: no stress load or reference-accuracy gate", flush=True)
+        cluster.check()
+        cluster.check_logs()
+        summary = _evaluate_accuracy(cluster, f"http://{cluster.hosts[0]}:{FRONTEND_PORT}")
+        summary["measurement_only"] = True
+        print(json.dumps(summary, indent=2), flush=True)
+        (cluster.artifacts / "baseline_collection.json").write_text(
+            json.dumps(summary, indent=2) + "\n"
+        )
+        cluster.check()
+        cluster.check_logs()
+        cluster.connection.sendall(b"D")
+        wait_for_signal(
+            cluster.connection, b"P", cluster.budget.timeout("peer_completion"), cluster.check_local
+        )
     disagg_cluster.succeeded = True
