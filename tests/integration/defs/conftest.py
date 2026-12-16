@@ -782,6 +782,11 @@ skip_no_rubin = pytest.mark.skipif(
     reason="This test is only supported in Rubin architecture",
 )
 
+skip_pre_blackwell_ultra = pytest.mark.skipif(
+    get_sm_version() < 103,
+    reason="This test requires Blackwell Ultra or newer",
+)
+
 skip_post_blackwell_ultra = pytest.mark.skipif(
     get_sm_version() >= 103,
     reason="This test is not supported in post-Blackwell-Ultra architecture",

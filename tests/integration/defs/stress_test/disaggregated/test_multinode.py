@@ -37,7 +37,7 @@ from typing import TYPE_CHECKING
 import pytest
 import yaml
 from defs.common import enforce_aiperf_error_rate
-from defs.conftest import get_sm_version, skip_no_sm100f, skip_pre_blackwell, skip_x86
+from defs.conftest import skip_no_sm100f, skip_pre_blackwell_ultra, skip_x86
 from defs.deepseek_v41_serving import baseline_env, model_kwargs
 from multinode_utils import (
     check_peer,
@@ -58,7 +58,7 @@ __extra_import_path__ = ["~/tests/unittest/llmapi/apps"]
 
 pytestmark = [
     skip_x86,
-    skip_pre_blackwell,
+    skip_pre_blackwell_ultra,
     pytest.mark.threadleak(enabled=False),
 ]
 
@@ -718,9 +718,6 @@ def test_deepseek_v41_flash_1p1d_dep4(disagg_cluster: _Cluster) -> None:
 @pytest.mark.timeout(12000)
 @pytest.mark.skip_less_device(4)
 @pytest.mark.skip_less_device_memory(140000)
-@pytest.mark.skipif(
-    get_sm_version() < 103, reason="GLM-5.3-Flash stress requires Blackwell Ultra or newer"
-)
 def test_glm_53_flash_1p1d_dep4(disagg_cluster: _Cluster) -> None:
     """Stress GLM-5.3-Flash context and generation workers on separate nodes."""
     _run_stress_test(disagg_cluster)
